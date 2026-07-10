@@ -1,258 +1,487 @@
-# Daily News Summarizer - LoRA Fine-Tuning Documentation
+# LoRA Fine-Tuning Guide
 
-## Overview
-This project implements a news summarization system using **Qwen model** with **LoRA (Low-Rank Adaptation)** fine-tuning to improve summarization quality on custom news data.
+## Project Overview
 
----
+This project fine-tunes the **Qwen2.5 Large Language Model** using **LoRA (Low-Rank Adaptation)** for better news summarization.
 
-## Project Components
+The web application uses:
 
-### 1. Backend (`backend/`)
-- **app.py** - Flask API server with static file serving
-- **summarizer.py** - Ollama-based summarization
-- **requirements.txt** - All dependencies including LoRA packages
-
-### 2. Frontend (`frontend/`)
-- **index.html** - Modern UI with input and output panels
-- **script.js** - API communication and error handling
-- **style.css** - Beautiful gradient design with responsive layout
-
-### 3. Fine-Tuning (`fine tuning/`)
-- **prepare_dataset.py** - Formats raw news data for LoRA training
-- **train.py** - LoRA fine-tuning pipeline using PEFT library
-
-### 4. Dataset (`dataset/`)
-- **news.csv** - 20 sample news articles with human-written summaries
+- React + Vite (Frontend)
+- Flask (Backend)
+- Ollama (Local LLM)
+- Qwen2.5
+- LoRA Fine-Tuning
+- Google Colab for Training
 
 ---
 
-## Installation & Setup
+# Why LoRA?
 
-### Prerequisites
-- Python 3.10+
-- CUDA-capable GPU (recommended) or CPU
-- Ollama installed and running
+Large Language Models contain billions of parameters.
 
-### Step 1: Install Ollama
-1. Download from [ollama.com](https://ollama.com)
-2. Install and run Ollama service
-3. Pull Qwen model: `ollama pull qwen2.5:3b`
+Training all of them requires expensive GPUs.
 
-### Step 2: Install Python Dependencies
-```bash
-cd backend
-pip install -r requirements.txt
+LoRA trains only a very small number of parameters instead of the entire model.
+
+Benefits:
+
+- Faster Training
+- Lower Memory Usage
+- Smaller Model Size
+- Better Performance on Custom Data
+
+---
+
+# Why Google Colab?
+
+LoRA training needs a GPU.
+
+Most laptops do not have enough GPU memory or RAM.
+
+Therefore, the model was fine-tuned using **Google Colab**, which provides a free GPU.
+
+Workflow:
+
+Dataset
+
+↓
+
+Upload to Google Colab
+
+↓
+
+Fine-Tune using LoRA
+
+↓
+
+Download Adapter Files
+
+↓
+
+Copy Adapter Files into
+
+```
+outputs/
 ```
 
-### Step 3: Prepare Dataset for Fine-Tuning
-```bash
-cd fine\ tuning
-python prepare_dataset.py
-```
+↓
 
-Output:
-- `dataset/train.jsonl` - Training data (80%)
-- `dataset/validation.jsonl` - Validation data (20%)
-- `dataset/dataset_stats.json` - Dataset statistics
+Use with Ollama
 
 ---
 
-## LoRA Fine-Tuning Process
+# Fine-Tuning Workflow
 
-### What is LoRA?
-**Low-Rank Adaptation** is a parameter-efficient fine-tuning technique that:
-- Reduces trainable parameters from 3B to ~2.6M (99.9% reduction)
-- Maintains model performance with minimal resource requirements
-- Enables fast fine-tuning on consumer-grade hardware
+```
+news.csv
 
-### LoRA Configuration
+↓
+
+prepare_dataset.py
+
+↓
+
+train.jsonl
+
+↓
+
+Google Colab
+
+↓
+
+LoRA Training
+
+↓
+
+Adapter Files
+
+↓
+
+outputs/
+
+↓
+
+Ollama Custom Model
+
+↓
+
+Flask Backend
+
+↓
+
+React Frontend
+```
+
+---
+
+# Folder Structure
+
+```
+DailyNewsSummarizer
+
+backend/
+
+frontend/
+
+dataset/
+
+fine_tuning/
+
+outputs/
+
+screenshots/
+
+README.md
+
+QUICKSTART.md
+
+LORA_FINETUNING_GUIDE.md
+```
+
+---
+
+# Dataset
+
+Dataset location
+
+```
+dataset/news.csv
+```
+
+Example
+
+```csv
+article,summary
+
+Long News Article...
+
+Short Summary
+```
+
+---
+
+# Step 1 - Prepare Dataset
+
+Run
+
+```bash
+python fine_tuning/prepare_dataset.py
+```
+
+This converts
+
+```
+CSV
+
+↓
+
+JSONL
+```
+
+Generated file
+
+```
+train.jsonl
+```
+
+---
+
+# Step 2 - Open Google Colab
+
+Upload
+
+- train.py
+- train.jsonl
+
+Install required libraries
+
 ```python
-- Rank (r): 8
-- Alpha: 16
-- Dropout: 0.05
-- Target Modules: q_proj, v_proj (attention layers)
-- Task Type: Causal Language Modeling
+transformers
+
+datasets
+
+peft
+
+trl
+
+accelerate
+
+bitsandbytes
 ```
 
-### Training Pipeline
+Load
 
-#### Step 1: Format Data
-`prepare_dataset.py` converts CSV to chat-formatted JSONL:
-```json
-{
-  "messages": [
-    {"role": "system", "content": "You are an AI News Summarizer..."},
-    {"role": "user", "content": "[news article text]"},
-    {"role": "assistant", "content": "[summary text]"}
-  ]
-}
+```
+Qwen2.5
 ```
 
-#### Step 2: Train Model
+Apply
+
+```
+LoRA
+```
+
+Train the model.
+
+---
+
+# Step 3 - Generated Files
+
+After training completes, Google Colab generates
+
+```
+adapter_model.safetensors
+
+adapter_config.json
+
+tokenizer.json
+
+tokenizer_config.json
+
+chat_template.jinja
+
+README.md
+```
+
+---
+
+# Step 4 - Download Outputs
+
+Download the generated files from Google Colab.
+
+Copy them into
+
+```
+outputs/
+```
+
+These files are your LoRA Adapter.
+
+---
+
+# Outputs Folder
+
+```
+outputs/
+
+adapter_model.safetensors
+
+adapter_config.json
+
+tokenizer.json
+
+tokenizer_config.json
+
+chat_template.jinja
+
+README.md
+```
+
+These files are much smaller than the original model because LoRA stores only the learned changes.
+
+---
+
+# Create Ollama Custom Model
+
+Create a Modelfile
+
+Example
+
+```
+FROM qwen2.5
+
+ADAPTER ./outputs
+```
+
+Create custom model
+
 ```bash
-cd fine\ tuning
-python train.py
+ollama create news-summarizer -f Modelfile
 ```
 
-**Training parameters:**
-- Epochs: 3
-- Batch size: 4
-- Learning rate: 2e-4
-- Optimizer: paged_adamw_8bit (memory efficient)
-- Mixed precision: FP16
+Run
 
-**Output:**
-- `lora_checkpoint/adapter_config.json` - LoRA configuration
-- `lora_checkpoint/adapter_model.bin` - Trained LoRA weights (~10-50MB)
-
-### Step 3: Deploy Fine-Tuned Model
-Update `backend/app.py` to load the LoRA adapter:
-
-```python
-from peft import PeftModel
-from transformers import AutoModelForCausalLM
-
-base_model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-3B-Instruct")
-model = PeftModel.from_pretrained(base_model, "fine\ tuning/lora_checkpoint")
-```
-
----
-
-## Running the Application
-
-### Option 1: Using Base Model (No Fine-Tuning)
 ```bash
-cd backend
-python app.py
-```
-Open: `http://localhost:5000`
-
-### Option 2: Using Fine-Tuned Model
-1. Complete the LoRA fine-tuning steps above
-2. Update `summarizer.py` to load the adapter
-3. Run the app
-
----
-
-## File Structure
-```
-DailyNewsSummarizer/
-├── backend/
-│   ├── app.py
-│   ├── summarizer.py
-│   └── requirements.txt
-├── frontend/
-│   ├── index.html
-│   ├── script.js
-│   └── style.css
-├── fine\ tuning/
-│   ├── prepare_dataset.py
-│   ├── train.py
-│   └── lora_checkpoint/  (generated after training)
-├── dataset/
-│   ├── news.csv
-│   ├── train.jsonl  (generated)
-│   ├── validation.jsonl  (generated)
-│   └── dataset_stats.json  (generated)
-└── screenshots/
+ollama run news-summarizer
 ```
 
 ---
 
-## Dataset Details
+# Backend Integration
 
-### news.csv Columns
-- **article** - Full news text (200-500 words)
-- **summary** - Human-written summary (1-3 sentences)
+The Flask backend sends the article to Ollama.
 
-### Sample Data
-20 diverse news articles covering:
-- Technology (Apple, Tesla, AWS, Microsoft, Google)
-- AI/ML (OpenAI, AlphaFold, DeepMind)
-- Healthcare (WHO malaria vaccines)
-- Space (SpaceX Starship)
-- Finance (Bitcoin, corporate earnings)
-- Environment (Renewable energy)
+```
+React
 
----
+↓
 
-## Performance Metrics
+Flask
 
-### Before Fine-Tuning
-- Base Qwen model trained on general text
-- May not capture news-specific summarization patterns
+↓
 
-### After LoRA Fine-Tuning
-- Model learns news summarization style
-- Improved summary quality and coherence
-- Maintains ability for general tasks
+Ollama
 
-### Training Stats
-- Total parameters: 3B
-- Trainable parameters after LoRA: ~2.6M (0.09%)
-- Training time: ~15-30 minutes (GPU) / 1-2 hours (CPU)
-- Memory usage: ~8-16GB VRAM (or CPU with slower speed)
+↓
 
----
+Qwen2.5 + LoRA
 
-## Troubleshooting
+↓
 
-### Issue: Out of Memory (OOM)
-**Solution:** Reduce batch size in `train.py`
-```python
-batch_size=2  # Reduce from 4
+Summary
+
+↓
+
+Frontend
 ```
 
-### Issue: Ollama not responding
-**Solution:** Ensure Ollama is running
+---
+
+# Files Used
+
+| File | Purpose |
+|------|---------|
+| prepare_dataset.py | Converts CSV into JSONL |
+| train.py | LoRA Training Script |
+| outputs/ | Stores LoRA Adapter Files |
+| app.py | Flask Backend |
+| summarizer.py | Connects Flask with Ollama |
+| NewsSummarizer.jsx | React Frontend |
+
+---
+
+# Training Configuration
+
+Base Model
+
+```
+Qwen2.5
+```
+
+Training Method
+
+```
+LoRA
+```
+
+Frameworks
+
+- Transformers
+- PEFT
+- PyTorch
+
+Output
+
+```
+LoRA Adapter
+```
+
+---
+
+# Advantages of LoRA
+
+- Faster Training
+- Lower GPU Usage
+- Smaller Storage
+- Better Domain Knowledge
+- Easy to Update
+- Works with Ollama
+
+---
+
+# Common Issues
+
+## Out of Memory
+
+Use Google Colab instead of local PC.
+
+---
+
+## Model Not Found
+
+```bash
+ollama pull qwen2.5
+```
+
+---
+
+## Ollama Not Running
+
 ```bash
 ollama serve
 ```
 
-### Issue: Model download is slow
-**Solution:** Check internet connection and Hugging Face availability
+---
+
+## Backend Cannot Connect
+
+Start Flask
+
 ```bash
-huggingface-cli login
-```
-
-### Issue: CUDA errors
-**Solution:** Use CPU instead (slower but works)
-```python
-device_map="cpu"  # in train.py
+python app.py
 ```
 
 ---
 
-## Next Steps
+## Frontend Cannot Connect
 
-1. **Test with more data**: Add more news articles to `news.csv`
-2. **Tune hyperparameters**: Adjust learning rate, batch size, epochs
-3. **Deploy to production**: Use ONNX export or vLLM for inference
-4. **Monitor quality**: Compare summaries before/after fine-tuning
-5. **Integrate with Ollama**: Export LoRA weights as Ollama custom model
+Start React
 
----
-
-## Resources
-
-- [PEFT Documentation](https://huggingface.co/docs/peft)
-- [Qwen Model Card](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct)
-- [LoRA Paper](https://arxiv.org/abs/2106.09685)
-- [Ollama Documentation](https://ollama.com)
+```bash
+npm run dev
+```
 
 ---
 
-## Summary
+# Learning Outcomes
 
-This project demonstrates:
-- ✅ Full news summarization pipeline
-- ✅ LoRA parameter-efficient fine-tuning
-- ✅ Modern responsive web UI
-- ✅ Production-ready Flask backend
-- ✅ Data preparation and training automation
+After completing this project you will understand
 
-**Total investment:**
-- Code: ~600 lines
-- Training time: 15-30 minutes
-- Storage: ~50MB (base model) + LoRA adapter
-- Performance: Improved news summarization quality
+- Dataset Preparation
+- JSONL Formatting
+- LoRA Fine-Tuning
+- Google Colab Training
+- Ollama Custom Models
+- Flask APIs
+- React Frontend
+- Local AI Deployment
+
+---
+
+# Summary
+
+This project demonstrates a complete end-to-end AI application.
+
+```
+Dataset
+
+↓
+
+JSONL
+
+↓
+
+LoRA Training
+
+↓
+
+Outputs
+
+↓
+
+Ollama Custom Model
+
+↓
+
+Flask Backend
+
+↓
+
+React Frontend
+
+↓
+
+AI Generated News Summary
+```
+
+The model is fine-tuned using LoRA in Google Colab and integrated with Ollama to provide fast, private, and accurate news summarization on a local machine.

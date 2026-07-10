@@ -56,20 +56,20 @@ const PLACEHOLDER_ARTICLES = [
 
 const TOPICS = ['All', 'Markets', 'Technology', 'Climate', 'Sports', 'Health', 'Business'];
 
-const SAMPLE_ARTICLES = {
-  Technology:
-    'A team of engineers has unveiled a new class of solid-state battery that charges to eighty percent capacity in under ten minutes while lasting more than twice as many cycles as current lithium-ion cells. The design replaces the liquid electrolyte with a ceramic layer, which the team says eliminates the fire risk associated with older battery chemistries. Early prototypes have already been tested in small electric vehicles, and the company expects to begin limited production within two years, pending further safety certification and a scale-up of manufacturing capacity.',
-  Markets:
-    'Stock indices closed mostly flat on Wednesday after the central bank held interest rates steady for a third consecutive meeting, matching analyst expectations. Officials signaled that further cuts remain possible later in the year if inflation continues to ease, but stopped short of committing to a timeline. Bond yields dipped slightly following the announcement, while the currency held its ground against a basket of major peers. Traders are now turning their attention to upcoming corporate earnings for clearer signals on consumer spending.',
-  Sports:
-    'The home team completed a dramatic late comeback on Tuesday night, scoring twice in the final ten minutes to overturn a two-goal deficit and secure a place in the semifinals. The turnaround was sparked by a substitution at halftime that shifted the team\'s shape and gave its forwards more room to operate. Fans who had begun filing toward the exits rushed back to their seats as the equalizer went in, and the winning goal arrived just three minutes later amid scenes of wild celebration.',
-  Health:
-    'A large multi-year study has found a consistent link between irregular sleep schedules and reduced attention span, even when total sleep duration stays the same. Researchers tracked several thousand adults using wearable sensors and found that those who went to bed at inconsistent times scored measurably lower on focus tests than participants with steady routines. The authors say the findings suggest that sleep consistency, not just quantity, deserves more attention in public health guidance, though they caution that more work is needed to establish cause and effect.',
-  Climate:
-    'Several coastal cities have announced expanded budgets for flood barriers and drainage upgrades after a review found that current infrastructure would struggle to cope with projected sea-level rise over the next three decades. The plans include raising key roads, restoring wetlands that act as natural buffers, and installing pumps in low-lying neighborhoods most prone to flooding. Officials acknowledged the projects will take years to complete and said funding will be phased in gradually, with the most vulnerable areas prioritized first.',
-  Business:
-    'A regional airline has announced plans to add a dozen new low-cost routes over the next year, betting on continued demand for budget travel between mid-sized cities that larger carriers have overlooked. The expansion will require the airline to lease several additional aircraft and hire hundreds of new staff. Analysts note that fuel costs and airport fees remain a risk to the strategy, but the company says its smaller-plane model keeps operating costs low enough to stay profitable even on routes with modest passenger volumes.',
-};
+// const SAMPLE_ARTICLES = {
+//   Technology:
+//     'A team of engineers has unveiled a new class of solid-state battery that charges to eighty percent capacity in under ten minutes while lasting more than twice as many cycles as current lithium-ion cells. The design replaces the liquid electrolyte with a ceramic layer, which the team says eliminates the fire risk associated with older battery chemistries. Early prototypes have already been tested in small electric vehicles, and the company expects to begin limited production within two years, pending further safety certification and a scale-up of manufacturing capacity.',
+//   Markets:
+//     'Stock indices closed mostly flat on Wednesday after the central bank held interest rates steady for a third consecutive meeting, matching analyst expectations. Officials signaled that further cuts remain possible later in the year if inflation continues to ease, but stopped short of committing to a timeline. Bond yields dipped slightly following the announcement, while the currency held its ground against a basket of major peers. Traders are now turning their attention to upcoming corporate earnings for clearer signals on consumer spending.',
+//   Sports:
+//     'The home team completed a dramatic late comeback on Tuesday night, scoring twice in the final ten minutes to overturn a two-goal deficit and secure a place in the semifinals. The turnaround was sparked by a substitution at halftime that shifted the team\'s shape and gave its forwards more room to operate. Fans who had begun filing toward the exits rushed back to their seats as the equalizer went in, and the winning goal arrived just three minutes later amid scenes of wild celebration.',
+//   Health:
+//     'A large multi-year study has found a consistent link between irregular sleep schedules and reduced attention span, even when total sleep duration stays the same. Researchers tracked several thousand adults using wearable sensors and found that those who went to bed at inconsistent times scored measurably lower on focus tests than participants with steady routines. The authors say the findings suggest that sleep consistency, not just quantity, deserves more attention in public health guidance, though they caution that more work is needed to establish cause and effect.',
+//   Climate:
+//     'Several coastal cities have announced expanded budgets for flood barriers and drainage upgrades after a review found that current infrastructure would struggle to cope with projected sea-level rise over the next three decades. The plans include raising key roads, restoring wetlands that act as natural buffers, and installing pumps in low-lying neighborhoods most prone to flooding. Officials acknowledged the projects will take years to complete and said funding will be phased in gradually, with the most vulnerable areas prioritized first.',
+//   Business:
+//     'A regional airline has announced plans to add a dozen new low-cost routes over the next year, betting on continued demand for budget travel between mid-sized cities that larger carriers have overlooked. The expansion will require the airline to lease several additional aircraft and hire hundreds of new staff. Analysts note that fuel costs and airport fees remain a risk to the strategy, but the company says its smaller-plane model keeps operating costs low enough to stay profitable even on routes with modest passenger volumes.',
+// };
 
 function getInitialTheme() {
   if (typeof window === 'undefined') return 'dark';
@@ -83,7 +83,7 @@ function NewsSummarizer() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeTopic, setActiveTopic] = useState('All');
   const [selectedTopic, setSelectedTopic] = useState(null);
-  const [articleText, setArticleText] = useState(SAMPLE_ARTICLES.Technology);
+  const [articleText, setArticleText] = useState("");
   const [inputStats, setInputStats] = useState('0 words · 0 characters · ~0 min read');
   const [loading, setLoading] = useState(false);
   const [summary, setSummary] = useState('');
@@ -265,14 +265,7 @@ function NewsSummarizer() {
     setActiveTopic(topic);
   };
 
-  const handleSummaryTopicClick = (topic) => {
-    setSelectedTopic(topic);
-    setArticleText(SAMPLE_ARTICLES[topic]);
-    setError('');
-    setSummary('');
-    setDisplayedSummary('');
-    setCopyDisabled(true);
-  };
+ 
 
   const handleArticleChange = (event) => {
     setArticleText(event.target.value);
@@ -295,19 +288,26 @@ function NewsSummarizer() {
     setCopyDisabled(true);
 
     try {
-      const endpoint = import.meta.env.VITE_API_BASE_URL
-        ? `${import.meta.env.VITE_API_BASE_URL}/summarize`
-        : '/summarize';
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: articleText }),
-      });
+      const endpoint =
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://127.0.0.1:5000";
+
+const response = await fetch(`${endpoint}/summarize`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    text: articleText,
+  }),
+});
       const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'Unable to summarize this article.');
-      }
-      setSummary(data.summary || '');
+
+if (!response.ok) {
+  throw new Error(data.error || "Unable to summarize this article.");
+}
+
+setSummary(data.summary || "");
     } catch (err) {
       setError(err.message || 'Unable to summarize this article.');
     } finally {
@@ -513,18 +513,7 @@ function NewsSummarizer() {
                   <span className="desk__stats">{inputStats}</span>
                 </div>
 
-                <div className="topic-chips topic-chips--desk" role="group" aria-label="Pick a topic to try a sample article">
-                  {Object.keys(SAMPLE_ARTICLES).map((topic) => (
-                    <button
-                      key={topic}
-                      type="button"
-                      className={`topic-chip${topic === selectedTopic ? ' is-active' : ''}`}
-                      onClick={() => handleSummaryTopicClick(topic)}
-                    >
-                      {topic}
-                    </button>
-                  ))}
-                </div>
+                
 
                 <textarea
                   className="desk__textarea"

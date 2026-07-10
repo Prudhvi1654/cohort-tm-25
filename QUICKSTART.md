@@ -1,156 +1,172 @@
-# Quick Start Guide - Daily News Summarizer
+# 🚀 Quick Start Guide
 
-## 🚀 5-Minute Quick Start
+This guide helps you run the project in under 5 minutes.
 
-### 1. Install Requirements
+---
+
+# Step 1 Install Python Packages
+
 ```bash
 pip install -r backend/requirements.txt
 ```
 
-### 2. Start the Backend
+---
+
+# Step 2 Install Frontend Packages
+
+```bash
+cd frontend
+
+npm install
+```
+
+---
+
+# Step 3 Install Ollama
+
+Download from
+
+https://ollama.com
+
+Verify
+
+```bash
+ollama --version
+```
+
+---
+
+# Step 4 Download Qwen2.5
+
+```bash
+ollama pull qwen2.5
+```
+
+---
+
+# Step 5 Start Backend
+
+Open Terminal 1
+
 ```bash
 cd backend
+
 python app.py
 ```
 
-### 3. Open in Browser
-```
-http://localhost:5000
-```
+Backend
 
-### 4. Test It Out
-- Copy any news article text
-- Click "Summarize"
-- Get instant AI summary!
+```
+http://127.0.0.1:5000
+```
 
 ---
 
-## 📊 Fine-Tune with Your Data
+# Step 6 Start Frontend
 
-### Prepare Dataset
+Open Terminal 2
+
 ```bash
-cd fine\ tuning
-python prepare_dataset.py
+cd frontend
+
+npm run dev
 ```
 
-### Train the Model
-```bash
-python train.py
-```
+Frontend
 
-Done! Model saves to `lora_checkpoint/`
+```
+http://localhost:5173
+```
 
 ---
 
-## 🔧 Project Files Explained
+# Step 7 Open Browser
+
+Visit
+
+```
+http://localhost:5173
+```
+
+Paste a news article and click **Summarize**.
+
+---
+
+# Fine-Tuning
+
+Prepare Dataset
+
+```bash
+python fine_tuning/prepare_dataset.py
+```
+
+Train
+
+```bash
+python fine_tuning/train.py
+```
+
+Adapter files will be saved in
+
+```
+outputs/
+```
+
+---
+
+# Project Files
 
 | File | Purpose |
 |------|---------|
-| `backend/app.py` | Flask server + API |
-| `backend/summarizer.py` | AI summarization logic |
-| `frontend/index.html` | Web UI |
-| `frontend/script.js` | Frontend logic |
-| `frontend/style.css` | Styling |
-| `fine tuning/prepare_dataset.py` | Data formatting |
-| `fine tuning/train.py` | LoRA fine-tuning |
-| `dataset/news.csv` | Training data (20 samples) |
+| backend/app.py | Flask API |
+| backend/summarizer.py | Calls Ollama |
+| frontend/src/components/NewsSummarizer.jsx | React UI |
+| fine_tuning/prepare_dataset.py | CSV to JSONL |
+| fine_tuning/train.py | LoRA Training |
+| dataset/news.csv | Training Dataset |
 
 ---
 
-## 🎯 What Each Component Does
+# Common Issues
 
-### Frontend (UI)
-- Beautiful gradient design
-- Text area for news input
-- Copy button for summaries
-- Real-time error messages
+### Backend not starting
 
-### Backend (API)
-- Flask REST API
-- Serves frontend HTML
-- `/summarize` endpoint accepts news text
-- Returns JSON with summary
+Install requirements again.
 
-### Summarizer
-- Uses Ollama with Qwen model
-- Can be enhanced with LoRA fine-tuning
-- Produces 5-6 line summaries
-
-### Fine-Tuning Pipeline
-- **prepare_dataset.py**: Converts CSV → JSONL training format
-- **train.py**: LoRA fine-tuning using PEFT library
-- **Adapter**: Small weights (~50MB) improve summarization
-
----
-
-## 📝 Dataset Format
-
-Input: `dataset/news.csv`
-```csv
-article,summary
-"Long news text here...","Short summary here..."
-```
-
-Output: `dataset/train.jsonl`
-```json
-{"messages": [
-  {"role": "system", "content": "You are an AI News Summarizer..."},
-  {"role": "user", "content": "...news text..."},
-  {"role": "assistant", "content": "...summary..."}
-]}
+```bash
+pip install -r backend/requirements.txt
 ```
 
 ---
 
-## 💡 Key Features
+### Frontend not starting
 
-✅ **Modern UI** - Responsive design with gradient background  
-✅ **Real-time Summarization** - Instant results  
-✅ **Error Handling** - Graceful error messages  
-✅ **Copy Button** - Easy sharing  
-✅ **LoRA Fine-Tuning** - Improve accuracy with custom data  
-✅ **Production Ready** - Can be deployed to cloud  
+```bash
+npm install
+```
 
 ---
 
-## 🐛 Common Issues
+### Ollama not working
 
-| Issue | Solution |
-|-------|----------|
-| Server won't start | Check Python path, install dependencies |
-| Ollama not responding | Run `ollama serve` in another terminal |
-| Slow summarization | Model loads on first request; wait 30s |
-| Out of memory | Reduce batch size in `train.py` |
+```bash
+ollama serve
+```
 
 ---
 
-## 📈 Next Steps
+### Model not found
 
-1. Add more news to `dataset/news.csv`
-2. Run fine-tuning: `python fine\ tuning\train.py`
-3. Update `summarizer.py` to use trained model
-4. Deploy to production server
-
----
-
-## 🎓 Learning Outcomes
-
-- **Full-stack development**: Frontend + Backend + ML
-- **LoRA fine-tuning**: Parameter-efficient adaptation
-- **Data pipelines**: Preparing data for training
-- **API design**: RESTful endpoints
-- **UI/UX**: Modern web interfaces
+```bash
+ollama pull qwen2.5
+```
 
 ---
 
-## 📞 Support
+### LoRA Training Error
 
-For issues with:
-- **Frontend**: Check `frontend/` folder
-- **Backend**: Check `backend/app.py` and `summarizer.py`
-- **Training**: Check `fine tuning/train.py` and logs
-- **Data**: Check `dataset/news.csv` format
+Use Google Colab if your PC does not have enough RAM or GPU.
 
 ---
 
-Happy summarizing! 🎉
+Happy Summarizing!
